@@ -17,7 +17,8 @@ settled; act on it once instead of asking again in other words:
   already in the question's words. Complete `projection.next_action` if present.
 - `unknown`: `unknown_reason` says what to do next.
   - `no_candidates`: nothing read here matched. Check the about; else say it is not stored.
-  - `no_bearing`: memories matched words, none answers. Re-ask only with a term the user gave.
+  - `no_bearing`: memories matched words, none answers. Read the `reached_by: nearest` ones:
+    if one settles it, cite it as what it says; else re-ask only with a term the user gave.
   - `anchor_absent_in_selection`: no memory read here names the identifier in `proof.missing`.
     Try its other spelling (`issue 188` for `#188`) or another about; never drop it.
   - `attribute_not_found`: memories name the identifier but not `proof.missing` beside it:
@@ -25,7 +26,13 @@ settled; act on it once instead of asking again in other words:
   - `out_of_window`: `proof.nearest_outside` lies outside the span; it is not
     evidence inside it. Widen the span only if the user's question allows.
 
-An honest UNKNOWN can end the task; do not sweep the graph to force an answer.
+Read `proof.evidence[].text` and judge whether it answers: `proof.confidence`
+measures lexical overlap, not correctness, and `reached_by` items support,
+they do not answer. Changing an optional argument is another selection, not a
+page; continue only through `projection.page.next_cursor` with the bound
+arguments unchanged. `page.entries` counts projection records, not memories.
+An honest UNKNOWN can end the task: do not inspect the
+root, widen scope or traverse the graph to force an answer.
 For a semantic question with a time, supply `as_of` or `interval` and the right
 axis. For “what changed”, “latest”, or a history, use temporal navigation.
 
