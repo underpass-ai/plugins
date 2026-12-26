@@ -2,6 +2,10 @@
 set -eu
 
 plugin_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# The engine finds the plugin it belongs to (for `guide sync` and engine
+# resolution) through KMP_PLUGIN_ROOT. An explicit value wins.
+KMP_PLUGIN_ROOT=${KMP_PLUGIN_ROOT:-$plugin_root}
+export KMP_PLUGIN_ROOT
 if [ -n "${KMP_MCP_BIN:-}" ]; then
   [ -x "$KMP_MCP_BIN" ] || { echo "KMP plugin: KMP_MCP_BIN is not executable" >&2; exit 127; }
   exec "$KMP_MCP_BIN" "$@"
@@ -30,5 +34,5 @@ for resolver in "$bundled_engine" "$path_engine"; do
   esac
 done
 
-echo "KMP plugin: no engine matches this plugin; run kmp setup" >&2
+echo "KMP plugin: no engine matches this plugin; run /kmp:setup (or kmp-mcp setup)" >&2
 exit 127

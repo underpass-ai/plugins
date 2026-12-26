@@ -1,6 +1,6 @@
 ---
 name: kmp-setup
-description: Install, update, and configure KMP for Codex. Use for first setup, upgrades, ownership repair, or Ask fallback-language configuration.
+description: Install, update, and configure KMP for Claude Code, Codex or Pi. Use for first setup, upgrades, ownership repair, memory store selection or memory routing.
 ---
 
 # KMP setup
@@ -11,7 +11,7 @@ first with `<plugin-root>/scripts/kmp-doctor.sh`; it is a thin adapter into
 proof, effective wiring and plugin-tree parity.
 
 When a session notice or version comparison says a newer release exists, run
-`<plugin-root>/scripts/kmp-update.sh`. That inventories both native hosts,
+`<plugin-root>/scripts/kmp-update.sh`. That inventories every installed host,
 updates every installed KMP plugin, and installs the checksummed engine from
 the same release. An ordinary update resolves the latest public release in
 the native lifecycle; `--version <release>` selects an explicit target.
@@ -78,18 +78,25 @@ line; it is ignored and the doctor says so. Questions in Chinese, Japanese or
 Thai are not segmented by word yet; storage remains byte-exact. Upgrades must
 leave the policy file intact.
 
-Setup and update must not select or write a memory store. Guide sync is a
-separate, explicit data operation. Run it only when the user asks to install
-or refresh the guides:
+Setup and update must not select or write a memory store. The guide needs no
+step of its own: `kmp_guide` serves every topic from the engine, and a read
+never writes the store. Run the explicit sync, which installs the longer guide
+into the store for `kmp_inspect`, only when the
+user asks to refresh the guides, for a shared gRPC kernel, or when a guide read
+reports `GUIDE_UNAVAILABLE` and its `searched` lines show no matching assets:
 
 ```bash
 KMP_MCP_BIN=<path-to-kmp-mcp> <plugin-root>/scripts/kmp-guide-sync.sh sync
 ```
 
 It writes `guide:kmp-agent` and `guide:kmp` into the store selected by that
-command. In a project, that is project memory and its commit-native bundle.
-Name this effect before running it. Exact reruns add no events; a later plugin
+command. The guide abouts never enter a project's commit-native bundle. Name
+this effect before running it. Exact reruns add no events; a later plugin
 version supersedes only changed guide entries.
 
 Finish by rerunning `<plugin-root>/scripts/kmp-doctor.sh`. A running Codex
-session needs one restart to load changed skills or MCP wiring.
+session needs one restart to load changed skills or MCP wiring. Offer
+`kmp-mcp demo` to someone who has just installed KMP: it writes a worked
+example into the user's own store, never a project's (`KMP_MCP_DATA_DIR` still
+decides when set), serves ChronoLoom on it and prints its link and the
+questions to ask.

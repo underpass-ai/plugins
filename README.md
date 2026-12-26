@@ -14,6 +14,13 @@ codex plugin marketplace add underpass-ai/plugins
 codex plugin add kmp@underpass
 ```
 
+In Codex, MADE comes from its own repository:
+
+```bash
+codex plugin marketplace add underpass-ai/made --ref marketplace
+codex plugin add made@made
+```
+
 ## What is here
 
 Claude Code reads `.claude-plugin/marketplace.json`, whose entries point at
@@ -25,7 +32,7 @@ snapshot.
 | Plugin | Claude source | Codex source | What it gives your agent |
 |---|---|---|---|
 | `kmp` | [underpass-ai/kmp](https://github.com/underpass-ai/kmp/tree/main/plugins/kmp) | [`plugins/kmp`](./plugins/kmp) | Local-first agent memory over sixteen MCP tools: thirteen memory moves plus three shared ChronoLoom view tools, with routing and setup diagnostics. |
-| `made` | [underpass-ai/made](https://github.com/underpass-ai/made/tree/main/plugins/made) | Not cataloged yet | The MADE deliberation engine in process: design a ceremony from intent, publish it, and run it step by step. |
+| `made` | [underpass-ai/made](https://github.com/underpass-ai/made/tree/main/plugins/made) | Its own repository, as shown above | The MADE deliberation engine in process: design a ceremony from intent, publish it, and run it step by step. |
 
 Both plugins run their engine **in process**. Neither needs a service, a
 database or an API key to start.

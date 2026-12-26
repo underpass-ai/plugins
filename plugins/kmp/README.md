@@ -1,23 +1,26 @@
 # KMP plugin — discovery for agents and humans
 
 <!-- kmp:public-overview:begin -->
-KMP gives Codex, Claude Code and Hermes Agent local-first memory that preserves
-what happened, when and why. It stores decisions and evidence, not transcripts,
-on embedded SQLite. Memory tools retrieve and audit that evidence, semantic
-view tools guide a shared ChronoLoom view, and a progressive guide teaches
-the agent how to use them. The running server’s `tools/list` defines the
-current tool surface.
+KMP, the Kernel Memory Protocol, is local-first memory for coding agents. It
+runs beside Claude Code, Codex or Pi as one small binary with an embedded
+SQLite store, and it remembers what was decided, what the evidence was and when
+it happened. Never the transcript. No account, no service, no API
+key: memory stays on your machine.
 
-Ask **“Show me the memory behind this decision.”** The agent retrieves the
-evidence, opens ChronoLoom at the relevant moment and lights up the proof path.
-ChronoLoom names who is guiding, shows why the agent moved, and lets you take
-control without losing the frame or its undo. A shared time window crosses real
-3D about layers; a flat camera shows the same memory, with labels as filters.
+Ask your agent **"Why did we choose SQLite?"** and it answers from stored
+evidence, or says `UNKNOWN` instead of guessing. Ask **"Show me the memory
+behind this decision"** and ChronoLoom, the viewer that ships inside the
+binary, opens on that decision and lights up its proof path, with time as a
+dimension you can move through and a view the agent and you steer together.
+Memory tools retrieve and audit the evidence, view tools steer that shared
+ChronoLoom view, and the running server's `tools/list` defines the current
+surface.
 <!-- kmp:public-overview:end -->
 
 The native plugin supplies skills, host discovery and one MCP registration
-for Codex and Claude Code. Setup installs the matching engine. Hermes Agent
-uses the native lifecycle described below. Project instructions can opt into
+for Claude Code and Codex. Setup installs the matching engine. The Pi
+coding agent uses the native lifecycle described below. The host
+and platform matrix is in [Install](../../docs/install.md). Project instructions can opt into
 memory routing; setup does not edit `AGENTS.md` or `CLAUDE.md`.
 
 ## Install
@@ -38,8 +41,9 @@ Codex reads `.codex-plugin/plugin.json` and starts `kmp-mcp` from `PATH`.
 Claude Code reads
 `.claude-plugin/plugin.json` and starts through `.mcp.json` →
 `scripts/run-embedded-mcp.sh`, which can prefer the binary bundled in a
-release package. Put the bundled `bin/` on `PATH` for Codex. On Windows hosts,
-Claude uses `scripts\run-embedded-mcp.cmd`. To build the package from a checkout:
+release package. Put the bundled `bin/` on `PATH` for Codex. `.mcp.json` wires
+only the POSIX launcher; `scripts\run-embedded-mcp.cmd` is its Windows twin, for
+a host configured to start it by hand. To build the package from a checkout:
 `bash scripts/plugin/package-kmp-plugin.sh`.
 
 **Claude Code** — native install from KMP's co-located stable marketplace:
@@ -71,7 +75,7 @@ download step at all.
 
 ### Catching up
 
-The Claude Code session-start hook checks GitHub Releases at most once per day. It is
+The session-start hook checks GitHub Releases until one check a day succeeds. It is
 silent when the plugin and engine are current, and fail-open when offline. If
 both halves are two releases behind together, it still notices — equality is
 not mistaken for freshness — and offers one command:
@@ -102,25 +106,10 @@ the result. Re-running it preserves the plugin as the single MCP owner.
 The native plugin is the only supported Codex owner. Do not add a second
 global `mcp_servers.kmp` table or copy prompts and AGENTS fragments beside it.
 
-**Hermes Agent** — no plugin marketplace; the native lifecycle registers the
-engine through Hermes' own CLI and mirrors the `kmp-*` skills into
-`$HERMES_HOME/skills`:
-
-```bash
-kmp-mcp setup --hermes
-```
-
-That runs `hermes mcp add kmp --command kmp-mcp` (answering its one
-tool-enable prompt non-interactively) and copies the skill directories where
-Hermes scans for them. Finish with a Hermes restart so the MCP tools load —
-the same one-restart rule as Codex and Claude Code. `kmp-mcp doctor`
-inventories Hermes as a peer host: registration owner, skills present and
-the engine proof from `PATH`.
-
 **Pi coding agent** — Pi has no native MCP and no plugin marketplace. KMP
-reaches Pi through the `pi-runtime` Pi package, which `underpass setup`
-installs (`pi install …`); the KMP lifecycle never installs Pi packages. Once
-the package is present, converge the skills and the shared engine:
+reaches Pi through the `pi-runtime` Pi package, which is not public yet;
+the `underpass` installer adds it (`pi install …`) and the KMP lifecycle never
+installs Pi packages. Once the package is present, converge the skills and the shared engine:
 
 ```bash
 kmp-mcp setup --pi
@@ -139,21 +128,39 @@ The Pi agent home is resolved the way Pi resolves it: `$PI_CODING_AGENT_DIR`
   or `settings.json` is unreadable — including after an earlier run converged
   Pi — it converges the other hosts and reports Pi as `skipped` with a `warning` in the
   receipt.
-- Skills are mirrored into `<Pi home>/skills` only when `kmp-mcp` runs from a
-  source checkout; released binaries only verify the registration and do not
-  copy skills. This is the same limitation as Hermes.
+- Skills are copied into `<Pi home>/skills` from the KMP plugin tree of the
+  same release: the Claude Code or Codex plugin cache, or
+  `KMP_PLUGIN_ROOT`. With no tree, `setup --pi` fails and says where it looked.
 
 The package's extension runs `kmp-mcp` from `PATH`, so `kmp-mcp doctor`
-inventories Pi as a peer host with the same engine proof as Codex and Hermes.
+inventories Pi as a peer host with the same engine proof as Codex.
 
-### Initialize the selected store
+### The guide needs no step
 
-After setup and the host restart, ask Codex to run `kmp-guide`, or run
-`/kmp:guide` in Claude Code. This explicitly synchronizes the installed agent
-and human guides into the selected memory store. Setup alone installs the
-assets without writing a store. A fresh store can therefore return
-`GUIDE_UNAVAILABLE` until this step is complete. Repeat guide synchronization
-when changing stores or when an upgraded guide needs to be loaded.
+`kmp_guide {topic}` serves every topic from cards compiled into the engine.
+It reads no store and writes none, and answers the same on every install.
+Setup installs the plugin's guide assets without writing a store.
+
+The longer stored guides (`guide:kmp-agent` for agents, `guide:kmp` for
+people) are installed into a store only on request: `/kmp:guide` in Claude
+Code, `kmp-guide` in Codex, or `kmp-mcp guide sync --plugin-root <dir>`. A read
+never installs them: `kmp_inspect` of a guide node on a store without them
+answers `GUIDE_UNAVAILABLE`, naming that repair. The guide abouts never enter
+a project's committed bundle.
+
+### See something in the first minute
+
+```bash
+kmp-mcp demo
+```
+
+writes a worked example — a checkout service, an incident, the decision that
+replaced an earlier one and the measurement that verified it — into the store
+this directory resolves to, starts ChronoLoom, and prints its link and four
+questions to ask your agent. Open the link in a browser; Ctrl-C stops the
+viewer. It is idempotent and never writes a project's store: inside
+a project it writes the store a directory outside any project would open, and
+says so. `--no-viewer` writes and exits.
 
 ### Agent routing policy
 
@@ -211,18 +218,20 @@ inside, reads supersession and expiry as they stood then, and an `UNKNOWN`
 names the nearest match outside the span.
 
 Setup and update install the versioned guide assets but never select or write
-a memory store. `/kmp:guide` performs the separate, explicit sync:
-`guide:kmp-agent` explains every live verb to the agent and `guide:kmp` is the
-short human path. The sync is deterministic, but it writes to the selected
-store. Check the selected store before synchronizing.
+a memory store, and no read writes one: `kmp_guide` serves every topic from the
+engine, and `/kmp:guide` installs the longer guides into a store:
+`guide:kmp-agent` explains every live verb to the agent and `guide:kmp`
+is the short human path. `/kmp:guide` opens the human path and forces an
+explicit, deterministic refresh when one is needed. Check the selected store
+before synchronizing explicitly.
 
 ## What you get
 
 ### For the agent — the `kmp-memory` skill
 
 Use it after the routing gate opens: a request for KMP or its memory, a KMP
-workflow, project instructions, or the configured always-on policy. It carries
-the operating doctrine:
+workflow, project instructions, or the configured always-on policy. It is a
+short router to `kmp_guide`, whose cards teach these habits:
 
 - **recover before re-deriving** — `kmp_wake {about}` before reading files
   to reconstruct context that may already be stored;
@@ -235,16 +244,18 @@ the operating doctrine:
 - **audit what the answer relies on** — inspect a cited ref and trace a claimed
   connection rather than treating retrieval as proof of either.
 
-The skill points at `tools/list` as the authority on the relation vocabulary,
-because that catalog is generated from the kernel's own writer spec and moves
-with the kernel. The skill teaches the shape; the schema carries the truth.
+`tools/list` is the authority on the relation vocabulary: that catalog is
+generated from the kernel's own writer spec and moves with the kernel.
 
-`kmp_guide` starts with a brief capability map and a persistent agent identity
-with a random display name. Open one worked card by topic and consult its
-extended verb when needed. Context resets preserve identity; delivery records
-mean guidance was served, not learned. Agent metadata stays outside memory
-retrieval. The explicit `/kmp:guide` sync installs the versioned lessons in KMP.
-The separate `guide:kmp` is for people and opens visually in ChronoLoom.
+A second skill, `kmp-expert`, explains the full protocol in a separate subagent
+when the cards are not enough.
+
+`kmp_guide` is a plain topic lookup served by the engine itself: one worked
+card per topic, with the meaning of each argument of the tools it teaches.
+Nothing is registered or recorded, and a refusal ends with one line naming the
+topic to read. The longer versioned lessons are installed into a store only
+by `/kmp:guide` (or `kmp-mcp guide sync`). The separate `guide:kmp` is
+for people and opens visually in ChronoLoom.
 
 The payoff appears on the read path: `kmp_wake` reconstructs the causal
 spine, `kmp_ask` can keep the right citation when the question is
@@ -262,7 +273,7 @@ field-by-field model, safe fallbacks and worked examples.
 | `/kmp:doctor` | Diagnoses the setup end to end and names the one thing to fix |
 | `/kmp:info` | What this install is and which memory this project opens — and why that one |
 | `/kmp:moves` | The memory and ChronoLoom moves, read from the live surface when reachable |
-| `/kmp:guide` | Syncs the agent guide, then runs `open:guide` on the separate human path in ChronoLoom |
+| `/kmp:guide` | Opens the human guide in ChronoLoom through `open:guide`; refreshes the installed guides explicitly when a store needs it |
 | `/kmp:catchup` | What changed since you last looked, from the event log |
 | `/kmp:save` | Exports this project's maintained memory bundle and shows the diff; does not create a Git commit |
 | `/kmp:restore` | Loads the memory committed in the repository back into the store |
@@ -284,11 +295,11 @@ look identical from inside a session — the `kmp_*` tools are simply not
 there. It separates them:
 
 - **binary** — installed, on `PATH`, and its version;
-- **backend** — embedded, grpc or fixture. It flags `fixture` loudly: those
-  responses look real and are canned;
+- **backend** — embedded or grpc. A release binary refuses `fixture`, the
+  canned test backend;
 - **data directory** — which one wins under the resolution order
-  (`KMP_MCP_DATA_DIR` → the selection saved with `kmp-mcp config
-  memory-store` → project `.kernel/` → XDG fallback), and why;
+  (`KMP_MCP_DATA_DIR` → project `.kernel/` → the selection saved with
+  `kmp-mcp config memory-store` → XDG fallback), and why;
 - **tool surface** — a real `tools/list` over stdio, counting what answers;
 - **host registration** — three separate facts, never collapsed into one: the
   plugin is installed and enabled, the engine binary declares its tools when
@@ -296,17 +307,17 @@ there. It separates them:
   ran, it says *unverified* rather than usable — a registration in an
   inventory is not a conversation that can call a tool.
 
-For Codex it also detects obsolete global wiring. If an enabled plugin and a
-global `mcp_servers.kmp` table both claim the server, Doctor names both owners
-and the global store-affecting environment instead of declaring the setup
-healthy.
+It reads each host's own inventory (for Codex, `codex plugin list` and
+`codex mcp list`), and the files the `kmp-mcp uninstall` preview reads for
+hand-written wiring: a `[mcp_servers.kmp]` table in Codex's `config.toml`
+(`$CODEX_HOME`, default `~/.codex`) beside the plugin is reported as a second
+owner, and a retired `kernel-memory` registration always is. Do not add one.
 
-Two failures it names rather than leaving you to guess: an unsupported store
-format, which current KMP detects but deliberately does not open — Doctor
-points to the external archive-export contract and leaves the bytes untouched
-— and a session that started before the registration changed and is still
-carrying the old inventory. The second one cannot be fixed from inside the
-session; you have to restart it.
+It also names an unsupported store format, which KMP detects but does not open,
+leaving the bytes untouched
+([Store format](../../docs/embedded/store-format.md)). It cannot see a session
+that started before the registration changed and still carries the old
+inventory: restart the host.
 
 Run it directly, without a host:
 
@@ -320,9 +331,11 @@ The plugin registers the **embedded** backend: the kernel runs inside the
 binary, with a local SQLite store selected by the precedence described above.
 For a shared deployed kernel, select the gRPC backend and configure
 `KMP_KERNEL_GRPC_ENDPOINT` and the deployment credentials. Core memory calls
-share the public contract, but backend support has limits: the summaries audit
-is unavailable over gRPC, and the embedded loopback viewer requires the local
-backend. See the [enterprise guide](../../docs/enterprise/README.md).
+share the public contract, but backend support has limits: `kmp_curate` and
+`kmp_summaries_audit` are unavailable over gRPC, the local-store commands
+refuse to run, and the embedded loopback viewer requires the local backend.
+The gRPC backend is experimental. See the
+[enterprise guide](../../docs/enterprise/README.md).
 
 See [Embedded KMP](https://github.com/underpass-ai/kmp/blob/main/docs/embedded/README.md)
 for the current local mode, storage and maintenance contract.

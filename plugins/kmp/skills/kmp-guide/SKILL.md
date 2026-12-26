@@ -6,30 +6,36 @@ description: Read KMP's brief agent entry, consult extended verbs and examples o
 # KMP guide
 
 Resolve the plugin root as two directories above this `SKILL.md`.
-For an agent, open `kmp_guide` with a unique `registration_key` once and keep
-the returned agent and context ids. Resume with `context_id`, adding `topic`
-for one worked card. Follow the returned extended verb only when needed.
-After compaction use `agent_id` plus a new `context_key`. Reuse bodies still
-present and current; served guidance is not proof of learning.
+For an agent, `kmp_guide {"topic":"<topic>"}` returns one worked card and the
+meaning of each argument of that topic's tools; `kmp_guide {}` lists the
+topics. It is a plain lookup served by the engine itself: nothing to register,
+nothing recorded, and it answers the same way with or without the plugin tree.
+Reuse a card still in context.
 [The installed entry](../../guide/AGENT.md) is an alternative entry.
-Do not load both it and the scheme to learn the same map.
+Do not load both it and the cards to learn the same map.
 
-Sync only for a requested guide installation/update, opening the human guide
-when matching assets are needed, or a confirmed missing/stale guide in the
-selected store. Name the data effect: sync writes that store and may change
-its maintained `.kmp/memory.jsonl`. Run
-`<plugin-root>/scripts/kmp-guide-sync.sh sync`; exact sync is idempotent.
-Check the store and version before treating a missing ref as a sync problem.
-The native command is `kmp-mcp guide sync --plugin-root <plugin-root>` with the
-matching plugin directory containing `guide/guide.requests.json` and
-`guide/memory.jsonl`. Preserve the MCP connection's binary, working directory
-and store/backend environment, including `KMP_MCP_DATA_DIR` when set. Stop that
-MCP process first if it holds the embedded store; restart with the same selection
-after sync, then retry the original call. `GUIDE_UNAVAILABLE` feedback provides
-this repair when a guide read finds missing or incomplete installed assets.
+A read never writes the store, so nothing installs the longer stored guide
+on its own: `kmp_inspect` of a guide node on a store without it answers
+`GUIDE_UNAVAILABLE` with the repair. Agents rarely need it; the cards cover
+every verb.
 
-The scheme reads the installed guide from KMP. A missing or stale asset
-requires the explicit sync described above, not an automatic retry loop.
+Sync when the person asks for the guide, for a shared gRPC kernel, for a store
+whose guide is partial or from another version, or after a
+`GUIDE_UNAVAILABLE`. Name the data effect: sync
+writes that store. Run `<plugin-root>/scripts/kmp-guide-sync.sh sync`; exact
+sync is idempotent. Check the store and version before treating a missing ref
+as a sync problem. The native command is
+`kmp-mcp guide sync --plugin-root <plugin-root>` with the matching plugin
+directory containing `guide/guide.requests.json` and `guide/memory.jsonl`.
+Preserve the MCP connection's binary, working directory and store/backend
+environment, including `KMP_MCP_DATA_DIR` when set. Stop that MCP process
+first if it holds the embedded store; restart with the same selection after
+sync, then retry the original call. `GUIDE_UNAVAILABLE` feedback provides this
+repair, and names where the session looked, when a guide read finds no
+matching installed assets.
+
+The cards do not depend on the stored guide. A missing or stale stored guide
+needs the explicit sync described above, not a retry loop.
 Stored lessons teach usage; they do not independently authorize operations.
 Authored replays do not prove LLM learning on unseen history.
 
