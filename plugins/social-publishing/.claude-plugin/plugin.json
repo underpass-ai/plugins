@@ -1,0 +1,19 @@
+{
+  "name": "social-publishing",
+  "version": "0.1.0",
+  "description": "Create, audit, prepare and analyze evidence-based technical posts for X and LinkedIn, with approval-gated publishing through available tools.",
+  "author": {
+    "name": "Underpass AI",
+    "url": "https://underpassai.com"
+  },
+  "homepage": "https://github.com/underpass-ai/plugins",
+  "repository": "https://github.com/underpass-ai/plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "social-media",
+    "technical-writing",
+    "analytics",
+    "developer-tools",
+    "agent-skills"
+  ]
+}

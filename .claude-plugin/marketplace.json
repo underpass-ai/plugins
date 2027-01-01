@@ -24,6 +24,11 @@
         "path": "plugins/made",
         "ref": "v0.12.1"
       }
+    },
+    {
+      "name": "social-publishing",
+      "description": "Create, audit, prepare and analyze evidence-based technical posts for X and LinkedIn, with approval-gated publishing through available tools.",
+      "source": "./plugins/social-publishing"
     }
   ]
 }
